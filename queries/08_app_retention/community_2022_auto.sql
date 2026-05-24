@@ -1,0 +1,24 @@
+
+WITH new_accounts AS (
+    SELECT name
+    FROM Accounts
+    WHERE created >= '2022-01-01' AND created < '2023-01-01'
+),
+first_post AS (
+    SELECT
+        c.author,
+        MIN(c.created) AS first_created
+    FROM Comments c
+    INNER JOIN new_accounts na ON c.author = na.name
+    WHERE c.depth = 0
+      AND c.created >= '2022-01-01'
+    GROUP BY c.author
+)
+SELECT
+    fp.author,
+    c.category AS first_community
+FROM first_post fp
+INNER JOIN Comments c
+    ON c.author = fp.author
+    AND c.created = fp.first_created
+    AND c.depth = 0
